@@ -144,7 +144,7 @@ PYTHON = KIT / 'tools/runtime-src/python'                               # python
 APP_MAIN = """// OnionWorks app: starts the editor that sits next to this app (OnionWorks/map-editor/app/main.js)
 require(require('path').resolve(__dirname, %s, 'map-editor', 'app', 'main.js'));
 """
-VERSION = '3.0.0-beta.2'                                            # 2026-12-08 beta 2: instant test start, save E, credits, 'emulator' wording
+VERSION = '3.0.0-beta.3'                                            # 2026-12-08 beta 3: update notice, Report a problem, source on GitHub, no apex-framework
 APP_PKG = '{"name": "p4-map-editor", "productName": "OnionWorks", "version": "%s", "main": "main.js"}\n' % VERSION
 PY_DROP = {'test', 'tests', 'idlelib', 'tkinter', 'turtledemo', 'ensurepip', 'lib2to3', 'pydoc_data', '__pycache__', 'include'}
 # compact beta (2026-12-02): packages the editor never imports, and the SciPy parts it does not use (it uses ndimage, sparse (+ linalg, csgraph),

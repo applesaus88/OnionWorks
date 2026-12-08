@@ -554,3 +554,12 @@ body.simple .adv { display: none !important; }
 #levelid span { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 /* 2026-12-08: group headings in the new-level lists span the whole row (they sat in one grid cell) */
 .maplist .famhead { grid-column: 1 / -1; font-weight: 700; font-size: 12px; color: var(--muted); padding: 8px 2px 2px; border-bottom: 1px solid var(--line); }
+
+/* 2026-12-08 update notice (support.js) */
+#updatecard { position: fixed; right: 16px; bottom: 44px; z-index: 50; background: var(--panel, #2a2d33); border: 1px solid var(--line, #444); border-radius: 8px; padding: 12px 14px; box-shadow: 0 6px 24px rgba(0,0,0,.45); min-width: 240px; }
+#updatecard b { display: block; margin-bottom: 2px; }
+#updatecard .btns { display: flex; gap: 8px; justify-content: flex-end; margin-top: 10px; }
+
+/* 2026-12-08 Report a problem on the menu bar, right of Help: outlined so it is found */
+#menus .menu-report > .mtitle { border: 1px solid #6c8ebf; color: #bcd3f2; margin-left: 6px; cursor: pointer; }
+#menus .menu-report:hover > .mtitle { background: #2f4566; color: #fff; }

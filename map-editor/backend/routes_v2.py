@@ -845,6 +845,10 @@ def register(app):
     r.add_get('/api/shader-store', _j(lambda m, q, b: __import__('backend.shaderstore', fromlist=['x']).listing()))         # saved shaders of imported mods
     r.add_post('/api/shader-store/{mod}/remove', _j(lambda m, q, b: __import__('backend.shaderstore', fromlist=['x']).remove(m['mod'])))
     r.add_post('/api/shader-store/{mod}/open', _j(lambda m, q, b: _open_folder(__import__('backend.shaderstore', fromlist=['x']).ROOT / __import__('backend.shaderstore', fromlist=['x'])._safe(m['mod']))))
+    # update notice + Report a problem (user 2026-12-08)
+    r.add_get('/api/update-check', _j(lambda m, q, b: __import__('backend.support', fromlist=['x']).latest(force=q.get('force') == '1')))
+    r.add_post('/api/report', _j(lambda m, q, b: __import__('backend.support', fromlist=['x']).report(b.get('note') or '', b.get('project'), b.get('hack'))))
+    r.add_post('/api/report/show', _j(lambda m, q, b: _open_folder(Path(b.get('folder') or ''))))
     r.add_post('/api/setup/apex', _j(lambda m, q, b: SU.save_apex(b.get('apex'))))      # the Apex creatures mod (optional)
     r.add_get('/api/flukeweed-items', _j(lambda m, q, b: [{'i': i, 'name': x.get('name'), 'weight': x.get('weight'), 'kind': x.get('kind') or ''} for i, x in enumerate(
         json.load(open(__import__('backend.library', fromlist=['x']).APEX / 'enemies/flukeweed.enemy.json'))['pull']['items'])]))      # what an Apex Flukeweed can hold (apexfw/flukeitems.py)

@@ -94,7 +94,7 @@ async function startBackend() {
   const argv = ['-m', 'backend.server', '--port', String(PORT)];
   const bc = pyCmd(py, argv);
   // where the game data + the user's files are (written by the first-start setup, ROADMAP_V3 P1/P2); map-editor/settings.json wins when it exists
-  const env = { ...process.env, PYTHONUTF8: '1', P4_APP_VERSION: app.getVersion() };      // the About box / start log show the version
+  const env = { ...process.env, PYTHONUTF8: '1', P4_APP_VERSION: app.getVersion(), P4_LOGDIR: logDir() };      // P4_LOGDIR: Report a problem zips these logs      // the About box / start log show the version
   if (!env.P4_SETTINGS && !fs.existsSync(path.join(EDITOR, 'settings.json'))) env.P4_SETTINGS = path.join(app.getPath('userData'), 'settings.json');
   const launch = () => {
     backend = spawn(bc.cmd, bc.args, { cwd: EDITOR, env, stdio: ['ignore', 'pipe', 'pipe'], windowsHide: true });
