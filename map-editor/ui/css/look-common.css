@@ -1,0 +1,27 @@
+/* shared by the three "older hobby tool" looks (user 2026-10-22: "less like it was designed by an AI, more like a quick hobby project based on old
+   code"): square corners, no soft shadows / glows / animations, tighter spacing, the floating hint becomes a plain status line. Only the look changes. */
+html[data-look] *, html[data-look] *::before, html[data-look] *::after { border-radius: 0 !important; box-shadow: none !important; transition: none !important; text-shadow: none; }
+html[data-look] .brand::before { display: none; }
+html[data-look] #app { grid-template-rows: minmax(26px, auto) minmax(32px, auto) minmax(0, 1fr) var(--log-h, 110px); }   /* rows grow with their bars (S79: fixed 26 / 32 px rows let the 40 px menu bar, the toolbar and a tool's second row slide under each other) */
+html[data-look] #menubar { min-height: 26px; }
+html[data-look] #toolbar { min-height: 32px; }
+html[data-look] #menubar { background: var(--bg2); gap: 6px; padding: 0 6px; }
+html[data-look] .menu > .mtitle { padding: 3px 7px; }
+html[data-look] .menu .mitems { top: 24px; padding: 1px; }
+html[data-look] .mitem { padding: 3px 8px; }
+html[data-look] #toolbar { gap: 2px; padding: 0 4px; }
+html[data-look] .tbtn { padding: 3px 8px; }
+html[data-look] .tabs .tab { padding: 4px 8px; }
+html[data-look] .tabbody { padding: 5px; }
+html[data-look] .tilegrid { gap: 2px; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); }
+html[data-look] .tile { padding: 3px 2px; gap: 1px; }
+html[data-look] .tile:hover { transform: none; }
+html[data-look] .lc-row { padding: 3px 6px; margin: 1px 0; }
+html[data-look] .insblock, html[data-look] .inshead, html[data-look] .card { margin: 4px 0; padding: 4px 6px; }
+html[data-look] #minimap { top: 4px; right: 4px; }
+html[data-look] #toolhint { left: 0; right: 0; bottom: 0; transform: none; max-width: none; padding: 2px 8px; font-size: 11px; text-align: left; white-space: normal; }   /* wraps inside the view (S79: one line ran into the right panel) */
+html[data-look] .modetoggle .mt { padding: 2px 8px; }
+html[data-look] .mappill, html[data-look] #projname.projpill { padding: 2px 8px; }
+html[data-look] .dialog { box-shadow: none; }
+html[data-look] #righttabs .tab { padding: 4px 4px; font-size: 12px; }      /* 2026-11-30: all seven right-hand tabs on one line */
+html[data-look] #righttabs { flex-wrap: nowrap; overflow-x: auto; }

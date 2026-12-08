@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OnionWorks</title>
+<link rel="icon" type="image/png" href="/ui/onionworks-icon.png">
+<link rel="stylesheet" href="/ui/css/app.css">
+<link rel="stylesheet" href="/ui/css/v1.css">
+<link rel="stylesheet" href="/ui/css/look-common.css">
+<link rel="stylesheet" href="/ui/css/look-olddark.css">
+<script>
+// headless tests only (?test=1): count requests in flight and short timers, so a test can wait "until the editor is idle" instead of a fixed pause
+if (/[?&]test=1/.test(location.search)) (() => {
+  const B = window.__p4busy = { fetches: 0, timers: new Set(), lastBusy: performance.now() };
+  const f0 = window.fetch;
+  window.fetch = function (...a) { B.fetches++; B.lastBusy = performance.now(); return f0.apply(this, a).finally(() => { B.fetches--; B.lastBusy = performance.now(); }); };
+  const st = window.setTimeout, ct = window.clearTimeout;
+  window.setTimeout = function (fn, ms, ...a) {
+    if (!(ms <= 5000)) return st(fn, ms, ...a);            // long timers (autosave, slow retries) are not "work in progress"
+    const id = st((...x) => { B.timers.delete(id); B.lastBusy = performance.now(); return typeof fn === 'function' ? fn(...x) : undefined; }, ms, ...a);
+    B.timers.add(id); return id;
+  };
+  window.clearTimeout = function (id) { B.timers.delete(id); return ct(id); };
+  window.__p4idle = (quiet = 250) => B.fetches === 0 && B.timers.size === 0 && performance.now() - B.lastBusy >= quiet;
+})();
+</script>
+<script type="importmap">
+{"imports": {"three": "/ui/vendor/three/three.module.js", "three/addons/": "/ui/vendor/three/jsm/"}}
+</script>
+</head>
+<body>
+<div id="app">
+  <header id="menubar">
+    <div class="brand" title="OnionWorks - a level editor for Pikmin 4"><img class="brand-icon" src="/ui/onionworks-icon.png" alt="">OnionWorks</div>
+    <span id="projname" class="muted">no project open</span>
+    <nav id="menus"></nav>
+    <div class="spacer"></div>
+    <div id="v1bar"></div>
+    <span id="savestate" class="muted"></span>
+  </header>
+  <div id="toolbar"></div>
+  <main id="workspace">
+    <aside id="left" class="panel"><div class="tabs" id="lefttabs"></div><div class="tabbody" id="leftbody"></div></aside>
+    <section id="center">
+      <div id="viewport"></div>
+      <canvas id="minimap" width="220" height="220" title="Top-down view. Click: go there, close to the ground. Drag: slide the view."></canvas>
+      <div id="hud"></div>
+      <div id="statusbar"><span id="st-cursor"></span><span id="st-sel"></span><span id="st-tool"></span><span id="st-fps"></span></div>
+    </section>
+    <aside id="right" class="panel"><div class="tabs" id="righttabs"></div><div class="tabbody" id="rightbody"></div></aside>
+  </main>
+  <footer id="console"><div class="tabs"><span class="tab active">Log</span><span class="grow"></span><button id="clearlog" class="mini">clear</button></div><pre id="logbody"></pre></footer>
+</div>
+<div id="dialogs"></div>
+<script type="module" src="/ui/js/main.js"></script>
+</body>
+</html>

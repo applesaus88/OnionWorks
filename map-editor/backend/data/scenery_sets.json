@@ -1,0 +1,734 @@
+[
+  {
+    "key": "beach",
+    "name": "Beach",
+    "look": "beach",
+    "about": "Sand shore: low beach plants, shells and coral, driftwood, a few big rocks (Serene Shores props)",
+    "per100": 8,
+    "spacing": 0.6,
+    "parts": [
+      {
+        "role": "big",
+        "label": "big rocks",
+        "w": 1,
+        "area": "Area003",
+        "cat": "Rocks",
+        "rx": "Rock|Stone",
+        "not": "Canyon|Assembly|WaterStoneWall",
+        "minW": 1.5,
+        "maxW": 6,
+        "size": [
+          80,
+          130
+        ]
+      },
+      {
+        "role": "mid",
+        "label": "shells and coral",
+        "w": 3,
+        "area": "Area003",
+        "cat": "Shells",
+        "maxW": 3,
+        "size": [
+          70,
+          140
+        ]
+      },
+      {
+        "role": "mid",
+        "label": "driftwood",
+        "w": 2,
+        "area": "Area003",
+        "cat": "Wood",
+        "maxW": 4,
+        "size": [
+          70,
+          120
+        ]
+      },
+      {
+        "role": "cover",
+        "label": "beach plants",
+        "w": 5,
+        "area": "Area003",
+        "cat": "Plants",
+        "not": "Palm|Tree",
+        "maxW": 2,
+        "size": [
+          70,
+          140
+        ]
+      },
+      {
+        "role": "big",
+        "label": "tall pieces",
+        "w": 1.3,
+        "minH": 3,
+        "maxH": 7,
+        "maxW": 12,
+        "size": [
+          85,
+          115
+        ],
+        "area": "Area003",
+        "rx": "RockJagged|Kusatovera|TropicalPalm|SmallHill|BeachRock|PalmTrunk|PalmSabal|CatPalm|Hibiscus|OldBranch|WhiteRock",
+        "not": "Canyon|Assembly|WaterStoneWall|Cliff"
+      }
+    ]
+  },
+  {
+    "key": "beach-edge",
+    "name": "Rocky shore line",
+    "look": "beach",
+    "about": "A boundary of big shore rocks, coral stone and driftwood - use Along a line instead of a wall",
+    "per100": 2,
+    "spacing": 0.2,
+    "edge": true,
+    "parts": [
+      {
+        "role": "edge",
+        "label": "shore rocks",
+        "w": 4,
+        "area": "Area003",
+        "cat": "Rocks",
+        "rx": "Rock|Stone",
+        "not": "Assembly",
+        "minW": 2.5,
+        "maxW": 12,
+        "size": [
+          80,
+          130
+        ]
+      },
+      {
+        "role": "edge",
+        "label": "driftwood",
+        "w": 1,
+        "area": "Area003",
+        "cat": "Wood",
+        "minW": 2,
+        "size": [
+          90,
+          130
+        ],
+        "turn": "along",
+        "maxW": 9
+      }
+    ]
+  },
+  {
+    "key": "garden",
+    "name": "Garden bed",
+    "look": "garden",
+    "about": "Flowers, garden plants, a stone or a flower pot here and there (Sun-speckled Terrace props)",
+    "per100": 10,
+    "spacing": 0.5,
+    "parts": [
+      {
+        "role": "cover",
+        "label": "flowers",
+        "w": 4,
+        "area": "Area00[12]",
+        "cat": "Flowers",
+        "rx": "Tulip|Tanpopo|Begonia|Hinagiku|Sakurasou|Fuurosou",
+        "maxW": 2,
+        "size": [
+          80,
+          140
+        ]
+      },
+      {
+        "role": "cover",
+        "label": "garden plants",
+        "w": 5,
+        "area": "Area001",
+        "cat": "Plants",
+        "not": "Tree|Tag",
+        "maxW": 2.5,
+        "size": [
+          70,
+          130
+        ]
+      },
+      {
+        "role": "mid",
+        "label": "stones",
+        "w": 1,
+        "area": "Area001",
+        "cat": "Rocks",
+        "rx": "Boulder|Cracked|Pebble",
+        "maxW": 4,
+        "size": [
+          70,
+          120
+        ]
+      },
+      {
+        "role": "mid",
+        "label": "flower pots",
+        "w": 0.5,
+        "area": "Area001",
+        "cat": "Flowers",
+        "rx": "FlowerPot",
+        "maxW": 3,
+        "size": [
+          90,
+          110
+        ]
+      },
+      {
+        "role": "big",
+        "label": "tall pieces",
+        "w": 1.3,
+        "minH": 3,
+        "maxH": 7,
+        "maxW": 12,
+        "size": [
+          85,
+          115
+        ],
+        "area": "Area001",
+        "rx": "LemonGrass|CommonFern|EnglishIvy|Tulip|Bush|SandBag|Barrel|WoodPlanterStand|Boot"
+      }
+    ]
+  },
+  {
+    "key": "meadow",
+    "name": "Blossom meadow",
+    "look": "garden",
+    "about": "Moss phlox, anemones, tulips, cherry blossom twigs and mossy rocks (Blossoming Arcadia props)",
+    "per100": 10,
+    "spacing": 0.5,
+    "parts": [
+      {
+        "role": "cover",
+        "label": "blossoms",
+        "w": 5,
+        "area": "Area002",
+        "cat": "Flowers|Plants",
+        "rx": "Shibazakura|Nirinsou|Tulip|Tanpopo|Sakurasou|Sakura(Branch)?M",
+        "maxW": 2.5,
+        "size": [
+          70,
+          140
+        ]
+      },
+      {
+        "role": "cover",
+        "label": "leafy plants",
+        "w": 3,
+        "area": "Area002",
+        "cat": "Plants",
+        "rx": "Myougatake|Yomogi|Katabami|Ribbon",
+        "maxW": 2.5,
+        "size": [
+          70,
+          130
+        ]
+      },
+      {
+        "role": "mid",
+        "label": "mossy rocks",
+        "w": 1,
+        "area": "Area002",
+        "cat": "Rocks",
+        "maxW": 5,
+        "size": [
+          70,
+          130
+        ]
+      },
+      {
+        "role": "big",
+        "label": "tall pieces",
+        "w": 1.1,
+        "minH": 3,
+        "maxH": 7,
+        "maxW": 12,
+        "size": [
+          85,
+          115
+        ],
+        "area": "Area002",
+        "cat": "Plants|Flowers|Rocks|Hills"
+      }
+    ]
+  },
+  {
+    "key": "forest",
+    "name": "Forest floor",
+    "look": "forest",
+    "about": "Ferns, fallen leaves, clover, mossy rocks, branches, roots and stumps (Primordial Thicket props)",
+    "per100": 10,
+    "spacing": 0.6,
+    "parts": [
+      {
+        "role": "cover",
+        "label": "ferns and leaves",
+        "w": 6,
+        "area": "Area006",
+        "cat": "Plants",
+        "rx": "Fern|Shida|Fallen|Clover|Kijimusiro|Ribbon|Okatoranoo|Maple",
+        "maxW": 3,
+        "size": [
+          70,
+          140
+        ]
+      },
+      {
+        "role": "cover",
+        "label": "wild flowers",
+        "w": 1.5,
+        "area": "Area006",
+        "cat": "Flowers",
+        "maxW": 2,
+        "size": [
+          80,
+          130
+        ]
+      },
+      {
+        "role": "mid",
+        "label": "mossy rocks",
+        "w": 1.5,
+        "area": "Area006",
+        "cat": "Rocks",
+        "maxW": 5,
+        "size": [
+          70,
+          130
+        ]
+      },
+      {
+        "role": "mid",
+        "label": "branches and stumps",
+        "w": 1,
+        "area": "Area006",
+        "cat": "Wood",
+        "rx": "Branch|Stump|Debris",
+        "maxW": 5,
+        "size": [
+          80,
+          120
+        ]
+      },
+      {
+        "role": "big",
+        "label": "tall pieces",
+        "w": 1.3,
+        "minH": 3,
+        "maxH": 7,
+        "maxW": 12,
+        "size": [
+          85,
+          115
+        ],
+        "area": "Area006",
+        "rx": "Gozen|TreeRoot|TreeBranch|MossStone|CommonFern|Shida|Okatoranoo|FallenLeaves|Giboushi|TreeStump|IcelandicBoulder"
+      }
+    ]
+  },
+  {
+    "key": "forest-edge",
+    "name": "Root and log line",
+    "look": "forest",
+    "about": "A boundary of big tree roots, logs, stumps and mossy boulders - use Along a line instead of a wall",
+    "per100": 2,
+    "spacing": 0.2,
+    "edge": true,
+    "parts": [
+      {
+        "role": "edge",
+        "label": "roots",
+        "w": 2,
+        "area": "Area006",
+        "cat": "Wood",
+        "rx": "Root|Log|Stump",
+        "minW": 2,
+        "size": [
+          90,
+          130
+        ],
+        "maxW": 18
+      },
+      {
+        "role": "edge",
+        "label": "mossy boulders",
+        "w": 2,
+        "area": "Area006|Area500",
+        "cat": "Rocks",
+        "rx": "Mossy|Boulder|Moss",
+        "minW": 2.5,
+        "size": [
+          90,
+          140
+        ],
+        "maxW": 12
+      }
+    ]
+  },
+  {
+    "key": "backyard",
+    "name": "Backyard fire pit",
+    "look": "backyard",
+    "about": "Logs, firewood, charcoal, pebbles, rough bricks and ferns around a fire (Hero's Hideaway props)",
+    "per100": 6,
+    "spacing": 0.6,
+    "parts": [
+      {
+        "role": "mid",
+        "label": "logs and firewood",
+        "w": 2,
+        "area": "Area004",
+        "cat": "Wood",
+        "rx": "Log|FireWood|Branch",
+        "maxW": 5,
+        "size": [
+          80,
+          120
+        ],
+        "maxH": 2.6
+      },
+      {
+        "role": "mid",
+        "label": "charcoal and sand bags",
+        "w": 1.5,
+        "area": "Area004",
+        "cat": "Other",
+        "rx": "Charcoal|SandBag|Ash",
+        "maxW": 4,
+        "size": [
+          80,
+          120
+        ]
+      },
+      {
+        "role": "mid",
+        "label": "rocks and bricks",
+        "w": 1.5,
+        "area": "Area004",
+        "cat": "Rocks|Hills",
+        "rx": "Pebble|Cracked|Boulder|BrickRough|OldBrick",
+        "maxW": 4,
+        "size": [
+          70,
+          120
+        ]
+      },
+      {
+        "role": "cover",
+        "label": "ferns and weeds",
+        "w": 4,
+        "area": "Area004",
+        "cat": "Plants",
+        "maxW": 2.5,
+        "size": [
+          70,
+          130
+        ]
+      },
+      {
+        "role": "big",
+        "label": "tall pieces",
+        "w": 1.1,
+        "minH": 3,
+        "maxH": 7,
+        "maxW": 12,
+        "size": [
+          85,
+          115
+        ],
+        "area": "Area004",
+        "rx": "VelvetGrass|Ezogiku|OldBranch|Mizuaoi|Sennichisou|SmallLog|CommonFern|LilyTurf|MossStone|Icelandic"
+      }
+    ]
+  },
+  {
+    "key": "tools",
+    "name": "Garden shed clutter",
+    "look": "garden",
+    "about": "Shovels, seed bags, a watering can, boxes, barrels, a boot and planters - a lived-in corner",
+    "per100": 2,
+    "spacing": 1.0,
+    "parts": [
+      {
+        "role": "mid",
+        "label": "garden tools",
+        "w": 3,
+        "area": "Area001",
+        "cat": "Other",
+        "rx": "Shovel|SeedBag|Watering|Boot|Nail|Canning|Storage|Barrel",
+        "size": [
+          90,
+          110
+        ]
+      },
+      {
+        "role": "mid",
+        "label": "wood planters",
+        "w": 1,
+        "area": "Area001",
+        "cat": "Wood",
+        "rx": "Planter|ToolBox|Bench",
+        "size": [
+          90,
+          110
+        ],
+        "maxW": 6
+      },
+      {
+        "role": "cover",
+        "label": "weeds",
+        "w": 3,
+        "area": "Area001",
+        "cat": "Plants",
+        "rx": "Nazuna|Katabami|Kijimusiro|Ashinome",
+        "maxW": 1.5,
+        "size": [
+          70,
+          130
+        ]
+      }
+    ]
+  },
+  {
+    "key": "toys",
+    "name": "Playground toys",
+    "look": "playground",
+    "about": "Coloured tyres, toy trucks, a puzzle bus and a bulldozer in the grass (Blossoming Arcadia props)",
+    "per100": 2,
+    "spacing": 1.0,
+    "parts": [
+      {
+        "role": "mid",
+        "label": "toys",
+        "w": 3,
+        "area": "Area002",
+        "cat": "Other",
+        "rx": "Toy|Puzzle|ColorTire|Athletic|Bowl",
+        "size": [
+          90,
+          110
+        ],
+        "maxW": 12
+      },
+      {
+        "role": "cover",
+        "label": "grass",
+        "w": 3,
+        "area": "Area002",
+        "cat": "Plants",
+        "rx": "Katabami|Yomogi|Ribbon",
+        "maxW": 2,
+        "size": [
+          70,
+          130
+        ]
+      }
+    ]
+  },
+  {
+    "key": "indoor",
+    "name": "Indoor floor",
+    "look": "house",
+    "about": "Books, bottles, tape, soap, a kitchen cloth and house plants on the floor (Giant's Hearth props)",
+    "per100": 2,
+    "spacing": 1.0,
+    "parts": [
+      {
+        "role": "mid",
+        "label": "household things",
+        "w": 4,
+        "area": "Area010",
+        "cat": "Other",
+        "rx": "Book|Bottle|Masking|Soap|Kitchen(Cloth)?\\d|Paper|Pencil|Cup|Sponge|Toaster|CuttingBoard|Bookend|CorkBoard|KPRoll|Stool",
+        "size": [
+          90,
+          110
+        ],
+        "maxW": 6
+      },
+      {
+        "role": "mid",
+        "label": "house plants",
+        "w": 1,
+        "area": "Area010",
+        "cat": "Plants",
+        "rx": "Monstera|Aspidistra|Karajumu|Violet|Planter",
+        "size": [
+          90,
+          110
+        ],
+        "maxW": 5
+      }
+    ]
+  },
+  {
+    "key": "cave",
+    "name": "Cave floor",
+    "look": "cave",
+    "about": "Pebbles, flat stones, moss piles, mushrooms, wood chips and a few ferns (cave props)",
+    "per100": 8,
+    "spacing": 0.5,
+    "parts": [
+      {
+        "role": "mid",
+        "label": "rocks and pebbles",
+        "w": 3,
+        "area": "/Cave/",
+        "cat": "Rocks",
+        "maxW": 5,
+        "size": [
+          70,
+          130
+        ]
+      },
+      {
+        "role": "cover",
+        "label": "moss and mushrooms",
+        "w": 4,
+        "area": "/Cave/",
+        "cat": "Plants",
+        "rx": "Moss|Byoutake|Kinoko|Mushroom|Sugina|Hakonechloa",
+        "maxW": 3,
+        "size": [
+          70,
+          140
+        ]
+      },
+      {
+        "role": "mid",
+        "label": "wood chips",
+        "w": 1,
+        "area": "/Cave/",
+        "cat": "Wood",
+        "rx": "Chip|Branch",
+        "maxW": 4,
+        "size": [
+          80,
+          120
+        ]
+      },
+      {
+        "role": "big",
+        "label": "tall pieces",
+        "w": 1.0,
+        "minH": 3,
+        "maxH": 7,
+        "maxW": 12,
+        "size": [
+          85,
+          115
+        ],
+        "area": "/Cave/",
+        "cat": "Rocks|Hills|Plants",
+        "not": "Wall"
+      }
+    ]
+  },
+  {
+    "key": "junk",
+    "name": "Junk pile",
+    "look": "cave",
+    "about": "Cans, pipes, cones, tiles, brick debris and big toys - the clutter of the caves",
+    "per100": 2,
+    "spacing": 0.8,
+    "parts": [
+      {
+        "role": "mid",
+        "label": "junk",
+        "w": 4,
+        "area": "/Cave/",
+        "cat": "Other",
+        "rx": "Can|Pipe|Cone|Tile|BigToy|Colander|Pot|Cube|Heel",
+        "not": "Bridge|Gate",
+        "maxW": 6,
+        "size": [
+          90,
+          110
+        ]
+      },
+      {
+        "role": "mid",
+        "label": "brick debris",
+        "w": 2,
+        "area": "/Cave/",
+        "cat": "Hills",
+        "rx": "BrickDebris",
+        "size": [
+          80,
+          120
+        ]
+      },
+      {
+        "role": "big",
+        "label": "tall pieces",
+        "w": 0.6,
+        "minH": 3,
+        "maxH": 7,
+        "maxW": 12,
+        "size": [
+          85,
+          115
+        ],
+        "area": "/Cave/",
+        "cat": "Other|Hills",
+        "rx": "Can|Pipe|Cone|BigToy|Colander|Pot|Cube|Heel|BrickDebris"
+      }
+    ]
+  },
+  {
+    "key": "bricks",
+    "name": "Brick ruin line",
+    "look": "garden",
+    "about": "A boundary of bricks, old bricks and stone fence pieces - use Along a line instead of a wall",
+    "per100": 2,
+    "spacing": 0.1,
+    "edge": true,
+    "parts": [
+      {
+        "role": "edge",
+        "label": "bricks",
+        "w": 3,
+        "area": "Area00[14]|Area500",
+        "cat": "Hills|Rocks",
+        "rx": "Brick|StoneFence",
+        "not": "Debris",
+        "minW": 0.8,
+        "size": [
+          90,
+          110
+        ],
+        "turn": "along",
+        "maxW": 8
+      }
+    ]
+  },
+  {
+    "key": "fence",
+    "name": "Wood fence line",
+    "look": "garden",
+    "about": "A boundary of wooden fence and picket pieces - use Along a line instead of a wall",
+    "per100": 2,
+    "spacing": 0.05,
+    "edge": true,
+    "parts": [
+      {
+        "role": "edge",
+        "label": "fence pieces",
+        "w": 3,
+        "area": "Area00[124]",
+        "cat": "Wood",
+        "rx": "WoodFence|Picket",
+        "not": "Plate",
+        "minW": 1,
+        "size": [
+          95,
+          105
+        ],
+        "turn": "along",
+        "maxW": 12
+      }
+    ]
+  }
+]

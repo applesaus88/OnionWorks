@@ -1,0 +1,4 @@
+Code extras of the P4 Map Editor (exlaunch module, GPL-2.0, see LICENSE).
+Build: devkitPro (devkitA64) + make in this folder -> deploy/subsdk9; then nso_ro_plain.py deploy/subsdk9
+(keeps the read-only segment uncompressed so the editor can set the flag bytes kP4Extras).
+Release build: set APEX_RELEASE 1 in source/program/build_mode.hpp.

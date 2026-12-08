@@ -1,0 +1,78 @@
+{
+ "name": "big-oatchi",
+ "pak": "Carrot4-Switch_61_P",
+ "edits": [
+  {
+   "asset": "Carrot4/Content/Carrot4/Characters/Buddy/DT_HappySkillGroup",
+   "row": "1",
+   "prop": "Scale",
+   "value": 0.7300000190734863
+  },
+  {
+   "asset": "Carrot4/Content/Carrot4/Characters/Buddy/DT_HappySkillGroup",
+   "row": "1",
+   "prop": "MoveSpeedScale",
+   "value": 1.0
+  },
+  {
+   "asset": "Carrot4/Content/Carrot4/Characters/Buddy/DT_HappySkillGroup",
+   "row": "1",
+   "prop": "IdlePlayPikminNum",
+   "value": 6
+  },
+  {
+   "asset": "Carrot4/Content/Carrot4/Characters/Buddy/DT_HappySkillGroup",
+   "row": "1",
+   "prop": "Size",
+   "value": 2
+  },
+  {
+   "asset": "Carrot4/Content/Carrot4/Characters/Buddy/DT_HappySkillGroup",
+   "row": "1",
+   "prop": "GuruGuruSpeed",
+   "value": 30.0
+  },
+  {
+   "asset": "Carrot4/Content/Carrot4/Characters/Buddy/DT_HappySkillGroup",
+   "row": "1",
+   "prop": "PullGuruGuruSpeed",
+   "value": 25.0
+  },
+  {
+   "asset": "Carrot4/Content/Carrot4/Characters/Buddy/DT_HappySkillGroup",
+   "row": "3",
+   "prop": "Scale",
+   "value": 0.7300000190734863
+  },
+  {
+   "asset": "Carrot4/Content/Carrot4/Characters/Buddy/DT_HappySkillGroup",
+   "row": "3",
+   "prop": "MoveSpeedScale",
+   "value": 1.0
+  },
+  {
+   "asset": "Carrot4/Content/Carrot4/Characters/Buddy/DT_HappySkillGroup",
+   "row": "3",
+   "prop": "IdlePlayPikminNum",
+   "value": 6
+  },
+  {
+   "asset": "Carrot4/Content/Carrot4/Characters/Buddy/DT_HappySkillGroup",
+   "row": "3",
+   "prop": "Size",
+   "value": 2
+  },
+  {
+   "asset": "Carrot4/Content/Carrot4/Characters/Buddy/DT_HappySkillGroup",
+   "row": "3",
+   "prop": "GuruGuruSpeed",
+   "value": 30.0
+  },
+  {
+   "asset": "Carrot4/Content/Carrot4/Characters/Buddy/DT_HappySkillGroup",
+   "row": "3",
+   "prop": "PullGuruGuruSpeed",
+   "value": 25.0
+  }
+ ]
+}

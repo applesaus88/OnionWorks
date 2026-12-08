@@ -1,0 +1,21 @@
+{
+ "ids": [
+  "no-type-limit",
+  "pikmin100",
+  "raw-material-100",
+  "build-unlock",
+  "gear-items",
+  "aim-fix",
+  "unlock-npcs",
+  "test-level",
+  "new-levels",
+  "build-lock-off"
+ ],
+ "magic": "P4XTRAS1",
+ "game": "1.1.1",
+ "built": "2026-12-08 01:50",
+ "sha256": {
+  "extras-test.nso": "f17ebaa016bd1b1de54f89c7110da07b6543c44a7f443732030839989cf2b6b6",
+  "extras-release.nso": "9852aa1813ee14ca994cc106cef20739d18cf31188f906e1f1e0720aff24b371"
+ }
+}

@@ -1,0 +1,42 @@
+/* "Old dark tool": plain dark grey like an old modding tool / old Blender, small Verdana text, flat grey bevel-less buttons, orange-ish selection */
+html[data-look=olddark] { --bg: #2a2a2a; --bg2: #323232; --bg3: #3d3d3d; --bg4: #474747; --line: #1b1b1b; --text: #d2d2d2; --muted: #8f8f8f;
+  --accent: #d98c2b; --accent2: #5b84c4; --ok: #7aa654; --warn: #d9b03a; --err: #d0503f; }
+html[data-look=olddark], html[data-look=olddark] body { font: 11px/1.3 Verdana, Tahoma, "DejaVu Sans", sans-serif; background: var(--bg); }
+html[data-look=olddark] .brand { color: #c8c8c8; font-weight: bold; }
+html[data-look=olddark] .menu .mitems { background: #2f2f2f; border: 1px solid #111; }
+html[data-look=olddark] .mitem:hover { background: var(--accent2); }
+html[data-look=olddark] .tbtn, html[data-look=olddark] button { background: linear-gradient(#4a4a4a, #3b3b3b); border: 1px solid #1a1a1a; color: #ddd; }
+html[data-look=olddark] .tbtn:hover, html[data-look=olddark] button:hover { background: linear-gradient(#555, #444); border-color: #1a1a1a; }
+html[data-look=olddark] .tbtn.active, html[data-look=olddark] button.primary { background: var(--accent2); color: #fff; border-color: #22385a; font-weight: normal; }
+html[data-look=olddark] input, html[data-look=olddark] select, html[data-look=olddark] textarea { background: #222; border: 1px solid #111; color: #ddd; }
+html[data-look=olddark] .tile, html[data-look=olddark] .insblock, html[data-look=olddark] .inshead, html[data-look=olddark] .card, html[data-look=olddark] .lc-row { background: #383838; border: 1px solid #262626; }
+html[data-look=olddark] .tile:hover { border-color: var(--accent); }
+html[data-look=olddark] .tname { color: #ccc; font-size: 10px; }
+html[data-look=olddark] .section { color: var(--accent); letter-spacing: 0; text-transform: none; font-size: 11px; border-bottom: 1px solid #1b1b1b; }
+html[data-look=olddark] .tab.active { border-bottom-color: var(--accent); background: var(--bg2); }
+html[data-look=olddark] .modetoggle .mt.on { background: var(--accent2); }
+html[data-look=olddark] #toolhint { background: #1f1f1f; color: #bbb; border-top: 1px solid #111; }
+html[data-look=olddark] #logbody { background: #1e1e1e; color: #b8b8b8; font: 11px/1.3 "Courier New", Menlo, monospace; }
+/* windows, menus, dialogs, start screen in the same plain grey (they had their own bluish colours) */
+html[data-look=olddark] .dialog, html[data-look=olddark] .pal, html[data-look=olddark] .projmenu, html[data-look=olddark] .qmenu, html[data-look=olddark] .tour-bubble { background: #303030; border: 1px solid #111; }
+html[data-look=olddark] .dialog-back { background: rgba(0, 0, 0, .45); }
+html[data-look=olddark] .ws-head { background: #383838; border-bottom: 1px solid #111; font-size: 12px; padding: 5px 8px; }
+html[data-look=olddark] .ws-list { padding: 5px; gap: 2px; }
+html[data-look=olddark] .ws-body { padding: 8px 10px; }
+html[data-look=olddark] .ws-items .item { padding: 3px 6px; }
+html[data-look=olddark] .scard, html[data-look=olddark] .su-step, html[data-look=olddark] .qhead, html[data-look=olddark] .qsec, html[data-look=olddark] .qflow, html[data-look=olddark] .jobstatus { background: #353535; border: 1px solid #1f1f1f; padding: 6px 8px; }
+html[data-look=olddark] .scard:hover { border-color: var(--accent); transform: none; }
+html[data-look=olddark] .scard b, html[data-look=olddark] .ws-head b { font-size: 12px; }
+html[data-look=olddark] .qsn, html[data-look=olddark] .su-num { background: #444; color: #ddd; width: 20px; height: 20px; font-size: 11px; }
+html[data-look=olddark] .conn-row, html[data-look=olddark] .grouphelp, html[data-look=olddark] .tagged, html[data-look=olddark] .joblog { background: #262626; }
+html[data-look=olddark] .tag, html[data-look=olddark] .dtag { background: #474747; }
+html[data-look=olddark] .tbadge { background: #4f6e35; }
+html[data-look=olddark] .pk-chip { border-color: #1a1a1a; }
+html[data-look=olddark] #menubar { background: #333; border-bottom: 1px solid #111; }
+html[data-look=olddark] #toolbar { background: #2e2e2e; border-bottom: 1px solid #111; }
+html[data-look=olddark] #wplegend, html[data-look=olddark] #ovlegend, html[data-look=olddark] #workh { background: #2b2b2b; border: 1px solid #111; }
+html[data-look=olddark] .recent.hk-list .item .hk-thumbs { overflow: hidden; min-width: 0; }
+html[data-look=olddark] .recent.hk-list .item .hk-thumbs .mapthumb { width: 64px; flex: none; }
+/* less talk (user 2026-10-22: "remove the tutorial or unnecessary text"): the explanation lines in the side panels and the checklist entries keep only their numbers; dialogs keep theirs (they say what a choice does) */
+html[data-look=olddark] #left .hint:not(.keep), html[data-look=olddark] #right .hint:not(.keep), html[data-look=olddark] .grouphelp { display: none !important; }
+/* lines that carry a value or a warning (counts, "changes every X", errors, the game class) stay: class "hint keep" */

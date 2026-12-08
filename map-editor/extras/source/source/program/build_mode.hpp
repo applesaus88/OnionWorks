@@ -1,0 +1,2 @@
+#define APEX_RELEASE 0
+#define APEX_BUILD_STAMP ""
