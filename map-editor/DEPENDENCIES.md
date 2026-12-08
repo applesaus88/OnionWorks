@@ -41,7 +41,7 @@ Everything in "Comes with the editor" is inside the zip, so nothing has to be in
 | SkiaSharp (in tools/meshexport) | bundled build | MIT | Texture decoding |
 | three.js | r160 | MIT | 3D view |
 | exlaunch (extras/source, built into extras/*.nso) | bundled build | GPL-2.0 | Code extras (source included in extras/source) |
-| p4kit, apex-framework, the editor | - | own code | - |
+| p4kit, the editor | - | own code | - |
 | Class field list (data/reflection.json) | game 1.1.1 | made from the game code | Names and types of game settings |
 | Switch main.npdm (extras/switch-main.npdm) | game 1.1.1 | the game's permission file with 4 system calls added (no code) | Code extras on a real Switch |
 

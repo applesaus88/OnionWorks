@@ -28,7 +28,7 @@ This repository holds the editor's code:
 - `map-editor/ui` - the editor window (JavaScript, three.js)
 - `map-editor/app` - the Electron shell
 - `map-editor/extras/source` - the code extras (built on exlaunch, GPL-2.0)
-- `p4kit`, `apex-framework` - helper code the editor uses
+- `p4kit` - helper code the editor uses
 - `data/reflection.json` - names and types of the game's settings
 
 The bundled Python, Electron and tools are not in the repository, only in the downloads. Easiest way to run your own changes: download a release, then replace its `OnionWorks/map-editor` folder with the one from here.

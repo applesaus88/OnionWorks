@@ -6,7 +6,6 @@
 Layout (the same as the modkit, so config.py finds everything next to the editor):
   OnionWorks/map-editor/   program (app, backend, ui, cook/ue_scripts, extras) + THIRD_PARTY.md + DEPENDENCIES.md
   OnionWorks/p4kit/        asset reader / writer (own code)
-  OnionWorks/apex-framework/apexfw + enemies/enemy.template.json   (own code; no creatures, no game sounds)
   OnionWorks/tools/        retoc + repak (MIT), .NET runtime (MIT), uasset-edit (own + UAssetAPI MIT), meshexport (own + CUE4Parse Apache 2.0)
   OnionWorks/runtime/python + the app:
      mac: OnionWorks.app (Electron, Apple Silicon)
@@ -66,10 +65,8 @@ def build():
     # and Game data show every setting; config.SDK finds it at OnionWorks/data/reflection.json
     (ROOT / 'data').mkdir(exist_ok=True)
     shutil.copy2(KIT.parent / 'pikmin4-decompile/sdk111/reflection.json', ROOT / 'data/reflection.json')
-    copytree(KIT / 'apex-framework/apexfw', ROOT / 'apex-framework/apexfw', keep=lambda rel: rel.name not in APEX_DEV_ONLY)
-    (ROOT / 'apex-framework/enemies').mkdir(parents=True)
-    if (KIT / 'apex-framework/enemies/enemy.template.json').exists():
-        shutil.copy2(KIT / 'apex-framework/enemies/enemy.template.json', ROOT / 'apex-framework/enemies/enemy.template.json')
+    # (user 2026-12-08 "yes remove it"): apex-framework is the tooling of the user's own Apex mod - never used by a download (no creature
+    # definitions ship, every Apex path in the backend checks for them first), so it is not packaged
     t = ROOT / 'tools'
     # portable .NET tools (the same files on Mac and Windows; meshexport carries SkiaSharp for both)
     copytree(KIT / 'tools/uasset-edit/bin/Release', t / 'uasset-edit/bin/Release')
@@ -298,7 +295,7 @@ def check(root):
                     txt = p.read_text(errors='ignore')
                 except OSError:
                     continue
-                for needle in ('/Volumes/' + 'pikmin', home):
+                for needle in ('/Volumes/' + 'pikmin', home, Path.home().name):      # (2026-12-08: also the bare account name - a p4kit check had it typed out)
                     if needle in txt:
                         bad.append('names this computer (%s): %s' % (needle, rel))
                         break
