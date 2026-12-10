@@ -116,9 +116,8 @@ def export_textures(pkgs, tex_path):
             (tmp / 'list.txt').write_text('\n'.join('%s/Carrot4/Content/%s' % (r.name, p[len('/Game/'):]) for p in ps))
             subprocess.run([str(config.DOTNET), str(GM.EXPORT), str(r), '@' + str(tmp / 'list.txt'), '.'], cwd=tmp,
                            env=dict(os.environ, DOTNET_ROLL_FORWARD='Major'), capture_output=True, text=True, timeout=900)
-            for f in tmp.iterdir():
-                if f.suffix.lower() == '.png':
-                    shutil.move(str(f), tex_path(f.name.split('\\')[-1][:-4])); n += 1
+            for f, name in GM.exported(tmp, '.png'):           # Mac: one long name with backslashes; Windows: real folders (2026-12-09)
+                n += GM.place(f, tex_path(name.split('/')[-1][:-4]), move=True)
         except (subprocess.TimeoutExpired, OSError):
             pass
         finally:

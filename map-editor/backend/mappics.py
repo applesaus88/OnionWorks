@@ -49,21 +49,32 @@ def _game_pics():
     return out
 
 
-def export_all():
-    """export every map picture the cache does not have yet (once); returns how many were made"""
+_TRIED = {'n': False}
+
+
+def export_all(progress=None):
+    """export every map picture the cache does not have yet (once); returns how many were made. progress(done, total) per batch (the setup's
+    "Getting the map pictures" step, user 2026-12-10: "Load them in the unpacking phase").
+    'Done' is only remembered when pictures were made (2026-12-10: on Windows the export made none, the note was written anyway and the map
+    pictures never came, even after the fix); a failed try is not repeated in the same session."""
     with _LOCK:
-        if _DONE.exists():
+        if _DONE.exists() or _TRIED['n']:
             return 0
         n = 0
         try:
             want = _game_pics()
             if not want:
                 return 0                                   # no unpacked game yet: try again after setup
-            n = MT.export_textures(want)
+            _TRIED['n'] = True
+            for i in range(0, len(want), 80):              # 80 per tool run, as export_textures does: progress after each run
+                n += MT.export_textures(want[i:i + 80])
+                if progress:
+                    progress(min(i + 80, len(want)), len(want))
         except Exception:
             pass
-        OUT.mkdir(parents=True, exist_ok=True)
-        _DONE.write_text('%d' % n)
+        if n:
+            OUT.mkdir(parents=True, exist_ok=True)
+            _DONE.write_text('%d' % n)
         return n
 
 

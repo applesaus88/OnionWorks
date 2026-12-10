@@ -3112,7 +3112,19 @@ function piecePic(d, size = 64, off = false) {
   return img;
 }
 const picQ = [], picWait = new Map(), BLANK = 'data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw=='; let picBusy = false, picR = null, picC = null;
-function queuePic(t, key, img) { if (!picWait.has(key)) { picWait.set(key, []); picQ.push([t, key]); } picWait.get(key).push(img); runPics(); }
+// load bar for the pictures (user 2026-12-10 "Make a load bar when first time loading decorations"): the first time, every decoration picture
+// is drawn from its model, one after the other (half a second each, more while the models export) - the bar counts them; later opens read the saved pictures
+let picTotal = 0;
+function picProgress(working) {
+  const b = DP.picBar; if (!b || !document.body.contains(b)) return;
+  const left = picQ.length + (working ? 1 : 0);
+  if (!picTotal || !left) { b.style.display = 'none'; return; }
+  const done = picTotal - left;
+  b.style.display = '';
+  b.firstChild.textContent = 'Drawing the decoration pictures (only the first time): ' + done + ' of ' + picTotal;
+  b.lastChild.firstChild.style.width = Math.round(100 * done / picTotal) + '%';
+}
+function queuePic(t, key, img) { if (!picWait.has(key)) { picWait.set(key, []); picQ.push([t, key]); picTotal++; picProgress(picBusy); } picWait.get(key).push(img); runPics(); }
 async function runPics() {
   if (picBusy) return; picBusy = true;
   picR ||= new THREE.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
@@ -3120,6 +3132,7 @@ async function runPics() {
   const sun = new THREE.DirectionalLight(0xffffff, 1.2); sun.position.set(-1, 1.5, 4); scene.add(sun);
   while (picQ.length) {
     const [t, key] = picQ.shift();
+    picProgress(true);
     try {
       const piece = !t.W;                       // a decoration / piece: seen at an angle, framed on its size
       picR.setSize(piece ? 128 : t.W * 48, piece ? 128 : t.H * 48); picR.setClearColor(0x000000, 0);
@@ -3151,6 +3164,7 @@ async function runPics() {
     picWait.delete(key);
   }
   picBusy = false;
+  picTotal = 0; picProgress(false);
 }
 function turn(by) {
   CT.yaw = ny(CT.yaw + by); CT.forceYaw = true;
@@ -3422,7 +3436,10 @@ async function renderDecorPanel() {
   const chips = h('div', { class: 'ct-chips' }, ...SPECIAL.map(([g, l]) => chip(g, l())), ...groups.map((g) => chip(g, g + ' (' + all.filter((x) => x.d.group === g).length + ')')));
   DP.favChip = () => { const c = chips.querySelector('.chip[data-g="fav"]'); if (c) c.textContent = SPECIAL[1][1](); };
   DP.list = h('div', { class: 'dc-list' });
-  root.replaceChildren(
+  DP.picBar = h('div', { class: 'dc-picbar', style: { display: 'none', margin: '4px 0 6px' } }, h('div', { class: 'muted small' }, ''),
+    h('div', { style: { height: '8px', borderRadius: '4px', background: '#ffffff18', overflow: 'hidden', marginTop: '4px' } },
+      h('div', { style: { height: '100%', width: '0%', background: 'var(--accent, #4aa3ff)', transition: 'width 0.2s' } })));
+  root.replaceChildren(DP.picBar,
     h('div', { class: 'hint' }, 'Every decoration piece of the game\'s caves. Click one, then click in your level: it lands on the ground under that spot - the tiles, the terrain, the map\'s floor or your own models (R = turn). Works in any level.'
       + (isBuilder() ? '' : ' The cave\'s building parts (blocks, floors, edges, backgrounds) show only in a Cave builder level.')),
     search, h('div', { class: 'row' }, h('label', {}, 'Theme'), thSel), chips,
@@ -3430,6 +3447,7 @@ async function renderDecorPanel() {
     isBuilder() || world().tiles.length ? checkbox('blocks, floor tiles, walls and big pieces snap to the cave grid (137.5 cm; they sit on the ground under them)', CT.snapPieces !== false, (v) => { CT.snapPieces = v; }) : null,
     DP.list);
   renderDecorList(all);
+  picProgress(picBusy);
 }
 let DALL = null;
 on('favs-changed', () => { if (DP.list && DALL && document.body.contains(DP.list)) { if (DP.group === 'fav') renderDecorList(DALL); if (DP.favChip) DP.favChip(); } });

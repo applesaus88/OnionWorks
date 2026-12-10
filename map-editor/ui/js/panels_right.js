@@ -69,7 +69,7 @@ export function buildInspector() {
     const P = S.project, ed = P.slot && P.slot.edit;
     // (2026-12-08 user: "player friendly ... don't put text everywhere": the map's name, one line of help, notes - no ids, counts or shortcut lists)
     const autoNote = /^(Edit of the game map |Imported from )/.test(S.project.notes || '');
-    add(root, h('div', { class: 'card', title: S.name + (P.importedFrom ? ' · imported from ' + P.importedFrom.path.split('/').pop() : '') },
+    add(root, h('div', { class: 'card', title: S.name + (P.importedFrom ? ' · imported from ' + P.importedFrom.path.split(/[\\/]/).pop() : '') },
       h('div', {}, h('b', {}, HK.niceTitle({ project: S.name, title: S.name, menuName: P.menuName }))),
       h('div', { class: 'muted' }, P.entities.length + ' objects'),
       h('div', { class: 'hint keep' }, S.tool === 'select' ? 'Click something to change it.' : 'Choose Select and click something to change it.')),

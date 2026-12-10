@@ -239,6 +239,66 @@ def assets():
     return out
 
 
+def retry(fn, *args, tries=12, wait=0.25):
+    """fn(*args), tried again for ~3 s while Windows keeps the file locked (2026-12-10 Windows report: WinError 32 'being used by another
+    process' - Windows Defender scans every new file, or the editor is sending that picture to the window); other errors at once"""
+    import time
+    for i in range(tries):
+        try:
+            return fn(*args)
+        except PermissionError:
+            if i == tries - 1:
+                raise
+            time.sleep(wait)
+
+
+def place(src, dst, move=False):
+    """a file the export tool made -> its cache place, safe on Windows: retried while locked; a file that stays locked is skipped (False) so the
+    rest still comes (one locked picture stopped the whole object-picture loop)"""
+    try:
+        if move:
+            retry(shutil.move, str(src), str(dst))
+        else:
+            part = Path(dst).with_name(Path(dst).name + '.%s.part' % os.urandom(6).hex())     # into place in one step (a reader never sees half a file)
+            retry(shutil.copy, str(src), str(part))
+            retry(os.replace, str(part), str(dst))
+        return True
+    except OSError as e:
+        print('[models] skipped %s: %s' % (Path(dst).name, e), flush=True)
+        return False
+
+
+def exported(tmp, suffix):
+    """the files the export tool wrote into tmp, as (file, package path joined with '/').
+    The tool builds each output path from the whole output folder joined with backslashes. On the Mac that is ONE long file name in tmp;
+    on Windows the backslashes are real folders (tmp/legacy111/Carrot4/...), so search the folders too
+    (2026-12-09: Windows players saw no models, cave tiles or ground: only the top level was searched)"""
+    out = []
+    for f in sorted(tmp.rglob('*')):
+        if f.is_file() and f.suffix.lower() == suffix:
+            out.append((f, f.relative_to(tmp).as_posix().replace('\\', '/')))
+    return out
+
+
+_FAIL_LOGGED = set()
+# 2026-12-09 ("it runs really slow on windows"): each tool run first scans the whole unpacked game (143,000 files, ~4-6 s on a Mac, more on
+# Windows). A game model that could not be made is remembered for this session (the view asked again and again: one slow run each time);
+# a restart tries again. _LAST['made'] = models the last game-model run made (the start-up preparing stops when the tool makes nothing).
+_BAD = set()
+_LAST = {'made': None}
+
+
+def _tool_failed(run, n):
+    """the export tool made no model at all: its exit code and last lines into the editor log, once per different message
+    (2026-12-09: a Windows player's log only said '[models] 0 models ready' - the tool's own output was thrown away, so the cause was unknown)"""
+    out = ((run.stdout or '') + '\n' + (run.stderr or '')).strip().splitlines()
+    tail = ' | '.join(l.strip() for l in out if l.strip() and not l.startswith('key '))[-600:]
+    msg = 'exit code %s: %s' % (run.returncode, tail or '(no output)')
+    if msg not in _FAIL_LOGGED and len(_FAIL_LOGGED) < 5:
+        _FAIL_LOGGED.add(msg)
+        print('[models] the model export tool made none of %d model(s): %s' % (n, msg), flush=True)
+
+
 def glb_path(pkg):
     return CACHE / (re.sub(r'[^A-Za-z0-9_]', '_', pkg.replace('/Game/Carrot4/', '')) + '.glb')
 
@@ -246,7 +306,7 @@ def glb_path(pkg):
 def export_glbs(pkgs):
     """exports the packages that are not cached yet in one tool run; returns {pkg: path|None}"""
     CACHE.mkdir(parents=True, exist_ok=True)
-    todo = [p for p in pkgs if not glb_path(p).exists()]
+    todo = [p for p in pkgs if not glb_path(p).exists() and p not in _BAD]     # a game model that failed once this session is not tried again
     mod = [p for p in todo if not p.startswith('/Game/Carrot4/')]      # meshes of an imported mod (/Game/Mods/...): from the project's imported files
     if mod:
         from . import modgeom
@@ -263,20 +323,20 @@ def export_glbs(pkgs):
         lst = tmp / 'list.txt'
         lst.write_text('\n'.join('%s/Content%s' % ('legacy111/Carrot4', p[len('/Game/Carrot4'):]) if False else 'legacy111/Carrot4/Content/Carrot4' + p[len('/Game/Carrot4'):] for p in todo))
         env = dict(os.environ, DOTNET_ROLL_FORWARD='Major')
-        subprocess.run([str(config.DOTNET), str(EXPORT), str(config.LEGACY), '@' + str(lst), '.'], cwd=tmp, env=env, capture_output=True, text=True, timeout=1800)
+        run = subprocess.run([str(config.DOTNET), str(EXPORT), str(config.LEGACY), '@' + str(lst), '.'], cwd=tmp, env=env, capture_output=True, text=True, timeout=1800)
+        if not exported(tmp, '.glb'):
+            _tool_failed(run, len(todo))
+        _LAST['made'] = len(exported(tmp, '.glb'))
         # the tool joins the output path with backslashes on this platform: files appear in cwd with '\' in their names
-        for f in tmp.iterdir():
-            if '\\' in f.name and f.suffix == '.glb':
-                full = f.name.replace('\\', '/')[:-4]            # the whole package path is in the name: match on it (two folders can hold meshes with the same name)
+        for f, name in exported(tmp, '.glb'):
+            if '/' in name:
+                full = name[:-4]            # the whole package path is in the name: match on it (two folders can hold meshes with the same name)
                 stem = full.split('/')[-1]
                 hits = [p for p in todo if full.endswith(p[len('/Game/Carrot4'):])] or [p for p in todo if p.split('/')[-1] == stem]
-                for p in hits:                                    # S92: into place in one step - a reader at the same time (the start-up model warm-up,
-                    dst = glb_path(p)                              # a second request) saw a half-written file: 'mesh export failed'
-                    part = dst.with_name(dst.name + '.%s.part' % os.urandom(6).hex())      # own name per export (two threads, two editors)
-                    shutil.copy(str(f), part)
-                    os.replace(part, dst)
-                f.unlink()
+                for p in hits:                                    # S92: into place in one step (place(): a .part name per export, then replace) -
+                    place(f, glb_path(p))                          # a reader at the same time saw a half-written file; Windows: retried while locked
         shutil.rmtree(tmp, ignore_errors=True)
+    _BAD.update(p for p in todo if p.startswith('/Game/Carrot4/') and not glb_path(p).exists())
     return {p: (glb_path(p) if glb_path(p).exists() else None) for p in pkgs}
 
 
@@ -289,17 +349,11 @@ def _export_from(root, pkgs):
         lst.write_text('\n'.join('%s/Carrot4/Content/%s' % (root.name, p[len('/Game/'):]) for p in pkgs))
         env = dict(os.environ, DOTNET_ROLL_FORWARD='Major')
         subprocess.run([str(config.DOTNET), str(EXPORT), str(root), '@' + str(lst), '.'], cwd=tmp, env=env, capture_output=True, text=True, timeout=1800)
-        for f in list(tmp.iterdir()):
-            name = f.name.replace('\\', '/')
-            if f.suffix != '.glb':
-                continue
+        for f, name in exported(tmp, '.glb'):
             full = name[:-4]
             hits = [p for p in pkgs if full.endswith(p[len('/Game'):])] or [p for p in pkgs if p.split('/')[-1] == full.split('/')[-1]]
             for p in hits:
-                dst = glb_path(p)
-                part = dst.with_name(dst.name + '.%s.part' % os.urandom(6).hex())
-                shutil.copy(str(f), part)
-                os.replace(part, dst)
+                place(f, glb_path(p))
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
 

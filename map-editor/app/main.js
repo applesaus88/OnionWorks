@@ -182,9 +182,13 @@ function menuEdit(kind, native) {
     win.webContents.executeJavaScript('window.P4 && P4.menuEdit ? P4.menuEdit(' + JSON.stringify(kind) + ') : "native"').then((r) => { if (r !== 'done') native(win.webContents); }).catch(() => native(win.webContents));
   };
 }
+// GPU switches: Chrome reads them only BEFORE the app is ready (2026-12-10: both were set inside whenReady, so they never worked).
+// ignore-gpu-blocklist: use the GPU even when Chrome distrusts its driver. enable-unsafe-swiftshader (Windows in UTM, no graphics card:
+// an empty window, no menus): without a usable GPU, WebGL falls back to Chrome's own software renderer; with a working GPU nothing changes.
+app.commandLine.appendSwitch('ignore-gpu-blocklist');
+app.commandLine.appendSwitch('enable-unsafe-swiftshader');
 app.whenReady().then(async () => {
   if (process.platform === 'darwin' && app.dock) { try { app.dock.setIcon(ICON); } catch (e) {} }   // OnionWorks icon in the Dock (user 2026-12-05), also when run from a plain Electron
-  app.commandLine.appendSwitch('ignore-gpu-blocklist');
   const ok = await startBackend();
   if (!ok) { dialog.showErrorBox('OnionWorks', 'The backend did not start.\n\n' + backendErr.slice(-800)); app.quit(); return; }
   Menu.setApplicationMenu(Menu.buildFromTemplate([

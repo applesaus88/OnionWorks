@@ -27,7 +27,7 @@ export async function savedShadersWindow() {
         h('div', {}, h('b', {}, s.name || s.mod), s.version ? h('span', { class: 'muted' }, '  v' + s.version) : null),
         h('div', { class: 'hint keep' }, maps + ' shader set' + (maps === 1 ? '' : 's') + ' · ' + own.length + ' own base material' + (own.length === 1 ? '' : 's') + ' · ' +
           ((s.materials || []).length - own.length) + ' material instances · ' + s.textures + ' textures · ' + mb(s.size || 0)),
-        own.length ? h('div', { class: 'hint keep' }, 'Base materials: ' + own.map((m) => m.path.split('/').pop()).join(', ')) : null,
+        own.length ? h('div', { class: 'hint keep' }, 'Base materials: ' + own.map((m) => m.path.split(/[\\/]/).pop()).join(', ')) : null,
         h('div', { class: 'hint keep' }, 'Saved ' + s.imported + ' from the mod ' + s.mod),
         h('div', { class: 'row' },
           button('Show folder', () => J('/api/shader-store/' + encodeURIComponent(s.mod) + '/open', {}).catch((e) => log(e.message, 'error')), 'mini'),

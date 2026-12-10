@@ -23,7 +23,8 @@ KIT = EDITOR.parent
 args = [a for a in sys.argv[1:]]
 TARGET = args.pop(0) if args and args[0] in ('mac', 'win') else 'mac'
 OUT = Path(args[0]) if args else KIT / ('release/onionworks' + ('-win' if TARGET == 'win' else '-mac'))
-ROOT = OUT / 'OnionWorks'
+VERSION = '3.0.0-beta.4'                                            # 2026-12-09 beta 4: Windows models/ground fix, hidden consoles, Windows names
+ROOT = OUT / ('OnionWorks-' + VERSION)                   # the version in the folder name (user 2026-12-10): a new version unzips next to the old one, not over it
 WIN_SRC = KIT / 'tools/runtime-src-win/dl'                  # Windows downloads (checksums checked 2026-11-10): retoc, repak, .NET, Python, Electron, wheels
 
 # game file types (Unreal containers / assets, Switch packages, game models / textures / sounds / pictures made from the game)
@@ -144,7 +145,6 @@ PYTHON = KIT / 'tools/runtime-src/python'                               # python
 APP_MAIN = """// OnionWorks app: starts the editor that sits next to this app (OnionWorks/map-editor/app/main.js)
 require(require('path').resolve(__dirname, %s, 'map-editor', 'app', 'main.js'));
 """
-VERSION = '3.0.0-beta.3'                                            # 2026-12-08 beta 3: update notice, Report a problem, source on GitHub, no apex-framework
 APP_PKG = '{"name": "p4-map-editor", "productName": "OnionWorks", "version": "%s", "main": "main.js"}\n' % VERSION
 PY_DROP = {'test', 'tests', 'idlelib', 'tkinter', 'turtledemo', 'ensurepip', 'lib2to3', 'pydoc_data', '__pycache__', 'include'}
 # compact beta (2026-12-02): packages the editor never imports, and the SciPy parts it does not use (it uses ndimage, sparse (+ linalg, csgraph),

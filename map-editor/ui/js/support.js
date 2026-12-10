@@ -17,11 +17,15 @@ export function initUpdateCheck() {
   }, 4000);
 }
 
+// how to update (user 2026-12-10, option A + the version in the folder name): unzip next to this one, bring the files along in the setup
+const UPDATE_HOW = 'Unzip it next to this one. In its setup, choose this OnionWorks folder to bring your mods, maps and the unpacked game along.';
+
 export function showCard(r) {      // (exported for the test only)
   document.getElementById('updatecard')?.remove();
   const card = h('div', { id: 'updatecard' },
     h('b', {}, (r.name || ('OnionWorks ' + r.latest)) + ' is out'),
     h('div', { class: 'muted small' }, 'You have ' + r.current),
+    h('div', { class: 'muted small' }, UPDATE_HOW),
     h('div', { class: 'btns' },
       h('button', { onclick: () => { localStorage.setItem(SKIP, r.latest); card.remove(); } }, 'Later'),
       h('button', { class: 'primary', onclick: () => { window.open(r.url); card.remove(); } }, 'Download')));
@@ -33,7 +37,7 @@ export async function checkForUpdates() {
   if (r.error) { await dialog('Check for updates', h('p', {}, 'Could not reach GitHub. Try again later.'), [{ label: 'OK', primary: true }]); return; }
   if (!r.newer) { await dialog('Check for updates', h('p', {}, 'You have the newest version (' + r.current + ').'), [{ label: 'OK', primary: true }]); return; }
   localStorage.removeItem(SKIP);
-  const a = await dialog((r.name || 'OnionWorks ' + r.latest) + ' is out', h('p', {}, 'You have ' + r.current + '.'),
+  const a = await dialog((r.name || 'OnionWorks ' + r.latest) + ' is out', h('div', {}, h('p', {}, 'You have ' + r.current + '.'), h('p', { class: 'muted' }, UPDATE_HOW)),
     [{ label: 'Later', value: null }, { label: 'Download', primary: true, value: 'dl' }]);
   if (a === 'dl') window.open(r.url);
 }

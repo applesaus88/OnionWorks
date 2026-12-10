@@ -6,10 +6,15 @@ from . import config, terrain as T
 
 SCHEMA = 1
 _name_ok = re.compile(r'^[A-Za-z0-9 _.\-]{1,64}$')
+# Windows (2026-12-09): a folder name may not end in a dot or space (Windows drops it) and may not be a device name (CON, NUL, COM1 ...)
+_WIN_RESERVED = {'CON', 'PRN', 'AUX', 'NUL'} | {'COM%d' % i for i in range(1, 10)} | {'LPT%d' % i for i in range(1, 10)}
+def _win_bad(name):
+    import os
+    return os.name == 'nt' and bool(name) and (name[-1] in ' .' or name.split('.')[0].strip().upper() in _WIN_RESERVED)
 
 
 def _dir(name):
-    if not _name_ok.match(name):
+    if not _name_ok.match(name) or _win_bad(name):
         raise ValueError('bad project name')
     return config.project_dir(name)
 

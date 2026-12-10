@@ -1509,7 +1509,7 @@ export async function importModDialog() {
   (scan.log || []).forEach((l) => log(l));
   if (!scan.maps.length) { await dialog('Import a mod', h('div', {}, 'This mod does not change any map placements.' + (scan.otherAssets ? ' (It changes ' + scan.otherAssets + ' other game files.)' : ''))); return; }
   let chosen = scan.maps[0].id;
-  const nm = h('input', { type: 'text', value: (path.split('/').pop().replace(/\.(zip|pak|utoc)$/i, '') + '-import').replace(/[^A-Za-z0-9_-]+/g, '-') });
+  const nm = h('input', { type: 'text', value: (path.split(/[\\/]/).pop().replace(/\.(zip|pak|utoc)$/i, '') + '-import').replace(/[^A-Za-z0-9_-]+/g, '-') });
   const body2 = h('div', {}, h('div', { class: 'maplist' }, scan.maps.map((m) => h('div', { class: 'item' + (m.id === chosen ? ' sel' : ''), onclick: (e) => { chosen = m.id; e.currentTarget.parentNode.querySelectorAll('.sel').forEach((x) => x.classList.remove('sel')); e.currentTarget.classList.add('sel'); } }, mapThumb(m.id), h('b', {}, mapName(m.id)), h('span', { class: 'sub' }, m.ap.length + ' placement files' + (m.level ? ' + level (waypoints)' : ''))))),
     h('div', { class: 'row' }, h('label', {}, 'Project name'), nm), scan.otherAssets ? h('div', { class: 'hint' }, 'Note: the mod also changes ' + scan.otherAssets + ' other game files; keep that mod enabled next to yours if you need them.') : null);
   if ((await dialog('Import which map?', body2, [{ label: 'Cancel', value: null }, { label: 'Import', primary: true, value: 'ok' }])) !== 'ok') return;
@@ -1530,7 +1530,7 @@ export async function importModDialog() {
   if (!name) return;
   if (overwrite && S.name === name) { S.name = null; S.project = null; }          // the open map is the one being replaced: nothing saves over it
   // a wait window until the project is open (2026-11-10: a tsuchi map takes about a minute to convert and nothing showed that it was working)
-  log('importing ' + path.split('/').pop() + ' … (converting its files, about a minute)');
+  log('importing ' + path.split(/[\\/]/).pop() + ' … (converting its files, about a minute)');
   // the import runs as a job: a real bar (user 2026-11-10: "give this a loading bar") - converting the mod's files is most of it
   const bar = h('div', { style: { width: '0%' } }), what = h('div', { class: 'su-what' }, 'starting …');
   dialog('Importing the mod', h('div', {}, h('p', {}, 'Converting the mod\'s files and building the project …'), what, h('div', { class: 'progress su-bar' }, bar),

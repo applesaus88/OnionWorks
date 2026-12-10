@@ -447,13 +447,13 @@ def export_game_icons(shorts, log=lambda m: None):
     _state['total'] = len(todo)
     subprocess.run([str(config.DOTNET), str(EXPORT), str(config.LEGACY), '@' + str(tmp / 'list.txt'), '.'], cwd=tmp, env=env, capture_output=True, text=True, timeout=3600)
     n = 0
-    for f in tmp.iterdir():                          # the tool writes Windows-style paths: '\' ends up inside the file name
-        if f.suffix.lower() == '.png':
-            stem = f.name.split('\\')[-1][:-4]
-            for g, ss in todo.items():
-                if g.split('/')[-1].lower() == stem.lower():
-                    for s in ss:
-                        shutil.copy2(f, icon_path(s)); n += 1
+    from . import gamemeshes as GM
+    for f, name in GM.exported(tmp, '.png'):        # Mac: one long name with backslashes; Windows: real folders (2026-12-09)
+        stem = name.split('/')[-1][:-4]
+        for g, ss in todo.items():
+            if g.split('/')[-1].lower() == stem.lower():
+                for s in ss:
+                    n += GM.place(f, icon_path(s))             # retried while Windows keeps it locked; a locked one is skipped, not the rest (2026-12-10)
     shutil.rmtree(tmp, ignore_errors=True)
     log('library: %d game icons exported' % n)
     return n

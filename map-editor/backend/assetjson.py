@@ -58,7 +58,7 @@ def convert(path):
     try:
         pkg = Package.load(path).parse_exports()
         doc = {
-            'package': str(rel),
+            'package': rel.as_posix(),
             'imports': [pkg.object_path(-i - 1) for i in range(len(pkg.imports))],
             'exports': [],
         }

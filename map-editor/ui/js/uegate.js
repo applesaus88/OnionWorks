@@ -20,7 +20,7 @@ export async function askForUE(what) {
     h('p', {}, what === 'build'
       ? 'This level has its own ground. To make the ground for the game, connect Unreal Engine 4.26 first.'
       : 'To make the ground you shape here for the game, you need Unreal Engine 4.26. You can shape it now, but building the level needs Unreal connected.'),
-    h('p', { class: 'muted' }, 'Install Unreal Engine 4.26 from the Epic Games Launcher, then choose its folder (UE_4.26) in the setup. Placing objects and editing the game\'s own maps work without it.'));
+    h('p', { class: 'muted' }, 'Install Unreal Engine 4.26.2 from the Epic Games Launcher, then choose its folder (UE_4.26) in the setup. Placing objects and editing the game\'s own maps work without it.'));
   const r = await dialog('Unreal Engine 4.26 needed', body, [
     { label: 'Connect Unreal Engine 4.26…', primary: true, value: 'connect' },
     { label: what === 'build' ? 'Cancel' : 'Not now', value: 'later' }]);

@@ -17,7 +17,19 @@ export function shown(hit) {
 export class Viewport {
   constructor(container) {
     this.el = container;
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    try {
+      this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    } catch (err) {
+      // 2026-12-10: no 3D graphics at all (Windows in UTM, broken driver): the window stayed empty with no menus and no reason - say why
+      const b = document.createElement('div');
+      b.id = 'nogl';
+      b.style.cssText = 'position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);max-width:560px;padding:18px 22px;background:#2b2f36;color:#e8eaed;border:1px solid #c96;border-radius:8px;font:15px/1.5 system-ui,sans-serif;z-index:99999';
+      b.innerHTML = '<b>The 3D view could not start.</b><br>This computer gives OnionWorks no 3D graphics (WebGL). Update your graphics driver, '
+        + 'or in a virtual machine turn on 3D acceleration, then start OnionWorks again.<br><span style="opacity:.7">The details are in the log: OnionWorks menu &gt; Open log folder.</span>';
+      document.body.append(b);
+      console.error('[3d] the 3D view could not start (WebGL): ' + (err && err.message));
+      throw err;
+    }
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
     this.el.append(this.renderer.domElement);
     this.scene = new THREE.Scene();

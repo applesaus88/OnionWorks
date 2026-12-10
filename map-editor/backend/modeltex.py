@@ -156,7 +156,7 @@ def tex_path(name):
     return TEX / (re.sub(r'[^A-Za-z0-9_]', '_', name) + '.png')
 
 
-_BAD = config.CACHE / 'tex_failed.json'
+_BAD = config.CACHE / 'tex_failed-v2.json'          # v2 (2026-12-10): Windows beta 2/3 put EVERY texture in the old list (the export tool made none) - ignored now
 
 
 def export_textures(pkgs):
@@ -173,8 +173,14 @@ def export_textures(pkgs):
         todo = [p for p in todo if p.startswith('/Game/Carrot4/')]
     for i in range(0, len(todo), 80):
         part = todo[i:i + 80]
-        n += _export_run(part)
+        made = _export_run(part)
+        n += made
         left = [p for p in part if not tex_path(p.split('/')[-1]).exists()]
+        if left and len(part) > 1 and not made:
+            # the whole batch made nothing: the export tool does not work here (2026-12-10, Windows beta 2/3: 80 single retries per batch, a few
+            # seconds each, and every texture remembered as broken for good) - stop; nothing is marked broken, the next start tries again
+            print('[models] texture export made none of %d: stopped (nothing marked as broken)' % len(part), flush=True)
+            break
         if left and len(part) > 1:
             for p in left:
                 n += _export_run([p])
@@ -195,9 +201,8 @@ def _export_run(todo):
     except (subprocess.TimeoutExpired, OSError):
         pass                                                   # what was written so far is kept; the rest is retried one by one
     n = 0
-    for f in tmp.iterdir():                                    # the tool writes Windows-style paths: '\' ends up inside the file name
-        if f.suffix.lower() == '.png':
-            shutil.move(str(f), tex_path(f.name.split('\\')[-1][:-4])); n += 1
+    for f, name in GM.exported(tmp, '.png'):                   # Mac: one long name with backslashes; Windows: real folders (2026-12-09)
+        n += GM.place(f, tex_path(name.split('/')[-1][:-4]), move=True)      # Windows: retried while locked, a locked one skipped (2026-12-10)
     shutil.rmtree(tmp, ignore_errors=True)
     return n
 
@@ -233,7 +238,7 @@ PRECACHE = {'running': False, 'done': 0, 'total': 0}
 _DONE = config.CACHE / 'models_precached.json'
 
 
-def precache_all(batch=12):
+def precache_all(batch=60):                               # 60 per tool run (was 12): the run's start-up (scanning the game) costs more than the models (2026-12-09)
     """convert every object model (mesh + its textures) once, in small batches so a model the user is waiting for gets in between; the models already
     done are listed in cache/models_precached.json and skipped on later starts"""
     from . import library as L
@@ -245,15 +250,21 @@ def precache_all(batch=12):
         items = L.library() + L.extra_items()
         meshes = sorted({i['model']['mesh'] for i in items if i.get('model') and i['model'].get('mesh')} - done)
         PRECACHE.update(total=len(meshes), done=0)
+        empty = 0
         for k in range(0, len(meshes), batch):
             part = meshes[k:k + batch]
             try:
+                GM._LAST['made'] = None
                 info(part)                                     # glb + textures (the same work the view does on first sight)
                 done.update(p for p in part if GM.glb_path(p).exists())
             except Exception:
                 pass
+            empty = empty + 1 if GM._LAST['made'] == 0 else 0
+            if empty >= 3:                                     # the tool made nothing 3 runs in a row: it does not work here - stop instead of
+                print('[models] stopped preparing models: the export tool made none in 3 tries (the reason is in the [models] line above)', flush=True)
+                break                                          # churning through every model at every start (2026-12-09 Windows slowness)
             PRECACHE['done'] = k + len(part)
             tmp = _DONE.with_suffix('.tmp'); tmp.write_text(json.dumps(sorted(done))); tmp.replace(_DONE)
-        print('[models] %d models ready' % len(done), flush=True)
+        print('[models] %d of %d models ready' % (len(done), len(done) + len(meshes) - sum(1 for p in meshes if p in done)), flush=True)
     finally:
         PRECACHE['running'] = False

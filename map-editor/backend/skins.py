@@ -67,14 +67,14 @@ def auto_slots(spec):
             raise ValueError('%s: material %s not found' % (spec, mi))
         rel = f.relative_to(L) if L in f.parents else None
         if rel is None:                                   # a shared material (glass, common): kept as it is
-            slots.append(('/Game/' + str(f.relative_to(config.LEGACY / 'Carrot4/Content')).replace('.uasset', ''), None)); continue
+            slots.append(('/Game/' + f.relative_to(config.LEGACY / 'Carrot4/Content').as_posix().replace('.uasset', ''), None)); continue
         tx = [str(im.get('name')) for im in Package.load(f).imports if str(im.get('class_name', '')) == 'Texture2D' and str(im.get('name', '')).endswith('_D')]
         tf = _find(tx[0]) if tx else None
         if tf is None or L not in tf.parents:
-            slots.append(('/Game/' + str(f.relative_to(config.LEGACY / 'Carrot4/Content')).replace('.uasset', ''), None)); continue
+            slots.append(('/Game/' + f.relative_to(config.LEGACY / 'Carrot4/Content').as_posix().replace('.uasset', ''), None)); continue
         key = tf.stem
-        tex[key] = str(tf.relative_to(L)).replace('.uasset', '')
-        slots.append((str(rel).replace('.uasset', ''), key))
+        tex[key] = tf.relative_to(L).as_posix().replace('.uasset', '')
+        slots.append((rel.as_posix().replace('.uasset', ''), key))      # as_posix: '/' on Windows too (2026-12-09)
     return slots, tex
 
 

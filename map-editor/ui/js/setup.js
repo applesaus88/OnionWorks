@@ -104,6 +104,52 @@ export async function setupScreen(opts = {}) {
   const field = (which, o, ph) => h('div', { class: 'row su-row' },
     h('input', { type: 'text', class: 'su-path su-' + which, value: o.path, placeholder: ph, oninput: (e) => { o.path = e.target.value; o.check = null; }, onchange: () => (which === 'exefs' ? saveExefs() : which === 'ue' ? saveUe() : which === 'apex' ? saveApex(o.path) : check(which)) }),
     h('button', { onclick: () => pick(which) }, 'Choose…'));
+  // update option A (user 2026-12-10, "Can players easily update onionworks?" - "do A"): bring the mods, maps, settings and the unpacked game of an
+  // older OnionWorks into this one (moved, not unpacked again)
+  const old = { folder: '', check: null, job: null };
+  async function pickOld() {
+    const r = await J('/api/setup/pick', { prompt: 'Choose the folder of your older OnionWorks' }).catch(() => ({ path: '' }));
+    if (!r.path) return;
+    old.folder = r.path; old.job = null;
+    old.check = await J('/api/setup/old-check', { folder: r.path }).catch((e) => ({ ok: false, problem: e.message }));
+    draw();
+  }
+  async function bringOld() {
+    try {
+      old.job = await J('/api/setup/old-start', { folder: old.folder }); draw();
+      while (old.job.running) { await wait(700); old.job = await J('/api/setup/old-job'); draw(); }
+      if (old.job.error) { draw(); return; }
+      log('setup: brought along from ' + old.folder + ': ' + old.job.moved.join(', '), 'ok');
+      await J('/api/setup/restart', {}).catch(() => null); await wait(1500);
+      for (let i = 0; i < 40; i++) { const s = await setupStatus(); if (s) { st = s; break; } await wait(500); }
+      if (st.steps[0].ok) { game.path = st.game_paks; game.check = { ok: true }; }
+      draw();
+    } catch (e) { old.job = { error: e.message }; draw(); }
+  }
+  function oldBox() {
+    const c = old.check, jb = old.job;
+    const what = c && c.ok ? [c.mods.length ? c.mods.length + (c.mods.length === 1 ? ' mod' : ' mods') : '', c.maps ? c.maps + (c.maps === 1 ? ' map' : ' maps') : '',
+      c.gameFull && !c.gameHere ? 'the unpacked game (no unpacking again)' : '', c.settings ? 'your settings' : ''].filter(Boolean).join(', ') : '';
+    const kids = [
+      h('div', { class: 'hint' }, 'Got a new version? Bring your mods, maps, settings and the unpacked game over from your older OnionWorks folder, so there is nothing to unpack again. Your mod folder you choose again below. Close the older OnionWorks first.'),
+      jb && jb.running ? h('div', {}, h('div', { class: 'su-what' }, 'Bringing your files over … ' + (jb.total ? jb.done.toLocaleString() + ' / ' + jb.total.toLocaleString() : '')),
+        h('div', { class: 'progress su-bar' }, h('div', { style: { width: (jb.total ? Math.min(100, Math.round(100 * jb.done / jb.total)) : 0) + '%' } })))
+        : jb && jb.finished ? h('div', {}, h('div', { class: 'lvl-ok' }, '✓ Brought over: ' + jb.moved.map((m) => ({ game: 'the unpacked game', hacks: 'mods', projects: 'maps', builds: 'built mods', release: 'finished mods', trash: 'the bin' })[m] || m).join(', ') + '.'), ...(jb.notes || []).map((n) => h('div', { class: 'lvl-warn' }, n)))
+        : h('div', {}, h('button', { class: 'mini', onclick: pickOld }, 'Choose the old OnionWorks folder …'),
+          c && c.ok ? h('div', {}, h('div', { class: 'lvl-ok' }, '✓ OnionWorks ' + c.version + ': ' + what),
+            c.sameDrive ? null : h('div', { class: 'hint' }, 'It is on another drive: it is copied, which can take a while for the unpacked game.'),
+            c.game && !c.gameFull && !c.gameHere ? h('div', { class: 'lvl-warn' }, 'Its unpacked game is not complete: it stays behind, and Set up unpacks the game again.') : null,
+            c.broken && c.broken.length ? h('div', { class: 'lvl-error' }, 'Damaged, the editor can not open: ' + c.broken.join(', ') + '. They are brought over into the folder "damaged-from-update" (map-editor) so nothing is lost, but they do not show in the editor.') : null,
+            h('div', { class: 'hint' }, 'Everything is checked on the way: an unpacked game that is not complete and damaged saved pictures stay behind and are made again; damaged mods and maps are put aside.'),
+            c.stays && c.stays.length ? h('div', { class: 'lvl-warn' }, 'These are inside the old OnionWorks folder and stay there: ' + c.stays.join(', ') + '. Do not throw that folder away, or move them first.') : null,
+            h('button', { class: 'primary', onclick: bringOld }, 'Bring them over')) : null,
+          c && !c.ok ? h('div', { class: 'lvl-error' }, '✕ ' + c.problem) : null),
+      jb && jb.error ? h('div', { class: 'lvl-error' }, '✕ ' + jb.error) : null];
+    return st.ready && !(jb && jb.finished) ? h('details', { class: 'su-more su-old' }, h('summary', {}, 'Bring mods and maps from an older OnionWorks'), ...kids)
+      : h('div', { class: 'su-step su-old' + (jb && jb.finished ? ' done' : '') }, h('div', { class: 'su-num' }, jb && jb.finished ? '✓' : '↥'),
+        h('div', { class: 'su-body' }, h('b', {}, 'Updating from an older OnionWorks?'), ...kids));
+  }
+
   const stepBox = (n, done, title, ...kids) => h('div', { class: 'su-step' + (done ? ' done' : '') }, h('div', { class: 'su-num' }, done ? '✓' : String(n)), h('div', { class: 'su-body' }, h('b', {}, title), ...kids));
 
   async function savePaths() {
@@ -155,25 +201,26 @@ export async function setupScreen(opts = {}) {
         st.apex && st.apex.ok ? h('div', {}, h('div', { class: 'lvl-ok' }, '✓ ' + st.apex.path + ': ' + st.apex.creatures.join(', ')), h('button', { class: 'mini', onclick: () => saveApex('') }, 'Remove'))
           : field('apex', apx, 'the mod folder (the one with romfs inside), or a folder of mods'), msg(apx.check))];
     // user 2026-12-02: "make the unreal engine 4.26 visible and say that you need it if you want to edit terrain"
-    const ueStep = stepBox(3, !!(st.ue && st.ue.ok), 'Unreal Engine 4.26 (needed to edit terrain)',
+    const ueStep = stepBox(3, !!(st.ue && st.ue.ok), 'Unreal Engine 4.26.2 (recommended, needed to edit terrain)',      // user 2026-12-09: say it is recommended, with the version number
       st.ue && st.ue.ok ? h('div', { class: 'lvl-ok' }, '✓ found: ' + st.ue.path) : field('ue', ue, 'the UE_4.26 folder (Epic Games Launcher install)'),
-      msg(ue.check), h('div', { class: 'hint' }, 'You can use the editor without it, but you cannot change terrain without Unreal Engine 4.26 (your own ground shapes, textures and models). '
-        + 'Placing objects and editing the game\'s own maps work without it. Get it from the Epic Games Launcher; it is found by itself in its usual folder.'));
+      msg(ue.check), h('div', { class: 'hint' }, 'Recommended: Unreal Engine 4.26.2 (free, from the Epic Games Launcher). You can use the editor without it, but you cannot change terrain without it (your own ground shapes, textures and models). '
+        + 'Placing objects and editing the game\'s own maps work without it. Installed in its usual folder, it is found by itself.'));
     root.replaceChildren(...[
       h('p', {}, 'Point the editor to your Pikmin 4 once. It unpacks what it needs; after that you only make levels.'),
+      oldBox(),
       stepBox(1, gameOk && !(game.check && game.check.warn), 'Your Pikmin 4', field('game', game, 'the folder with your game\'s files (RomFS)'), msg(game.check), dumpHelp(),
         h('div', { class: 'hint' }, 'Your levels, mods and the unpacked game are kept in the editor\'s own folder (about 20 GB): keep OnionWorks on a drive with room for it.'),
         pathsSaved || !st.ready ? null : h('button', { class: 'mini su-save', disabled: !(game.check && game.check.ok), onclick: savePaths }, force ? 'Use this game anyway' : 'Use this game')),
       installBox(2),
       ueStep,
-      st.ready ? null : h('div', { class: 'su-one' },
-        j.running || (j.step && j.step !== 'done') ? h('div', {}, h('div', { class: 'su-what' }, j.step === 'unpack' ? 'Unpacking your game …' : j.step === 'decode' ? 'Reading the game data …' : 'Starting …',
-          j.total ? ' ' + j.done.toLocaleString() + ' / ~' + j.total.toLocaleString() + ' files' : ''), h('div', { class: 'progress su-bar' }, h('div', { style: { width: pct + '%' } })),
+      st.ready && !j.running ? null : h('div', { class: 'su-one' },      // j.running while ready: the map pictures step after unpacking (2026-12-10)
+        j.running || (j.step && j.step !== 'done') ? h('div', {}, h('div', { class: 'su-what' }, j.step === 'unpack' ? 'Unpacking your game …' : j.step === 'decode' ? 'Reading the game data …' : j.step === 'pictures' ? 'Getting the map pictures …' : 'Starting …',
+          j.total ? ' ' + j.done.toLocaleString() + (j.step === 'pictures' ? ' / ' + j.total.toLocaleString() + ' pictures' : ' / ~' + j.total.toLocaleString() + ' files') : ''), h('div', { class: 'progress su-bar' }, h('div', { style: { width: pct + '%' } })),
           h('div', { class: 'hint' }, 'This takes 10 to 60 minutes, once. You can leave the editor open.'))
           : h('button', { class: 'primary su-go', disabled: !gameOk || busy, onclick: oneGo }, busy ? 'Setting up …' : j.error ? '↻ Try again' : force ? 'Set up anyway' : 'Set up'),
         j.error ? h('div', { class: 'lvl-error' }, '✕ ' + j.error) : null,
         !gameOk ? h('div', { class: 'hint' }, 'First choose your Pikmin 4 above.') : null),
-      st.ready ? h('div', { class: 'su-one' }, h('div', { class: 'lvl-ok' }, '✓ All set.'), h('button', { class: 'primary su-start', onclick: async (ev) => {
+      st.ready && !j.running ? h('div', { class: 'su-one' }, h('div', { class: 'lvl-ok' }, '✓ All set.'), h('button', { class: 'primary su-start', onclick: async (ev) => {
         // a clean helper program first: whatever it was asked while the game was unpacking it must not keep (2026-12-02: empty object list)
         ev.currentTarget.disabled = true; ev.currentTarget.textContent = 'Starting …';
         await J('/api/setup/restart', {}).catch(() => null); await wait(1500);

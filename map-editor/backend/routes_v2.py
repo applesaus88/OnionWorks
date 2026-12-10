@@ -19,12 +19,23 @@ def _dumps(o):
     return json.dumps(_clean(o))
 
 
-def _j(fn):
+# the player's own requests that must answer at once (Report a problem, the update check, show the zip) get their own two workers
+# (user 2026-12-10: "Why does creating a report zip takes so long? shouldnt it get priority"): every other request shares the default pool,
+# and while a map opens dozens of model requests wait in it for the model export - a report queued behind all of them
+import concurrent.futures as _cf
+_PRIO = _cf.ThreadPoolExecutor(max_workers=2, thread_name_prefix='prio')
+
+
+def _jp(fn):
+    return _j(fn, _PRIO)
+
+
+def _j(fn, pool=None):
     async def h(req):
         try:
             body = await req.json() if req.can_read_body and req.content_type == 'application/json' else {}
             loop = asyncio.get_running_loop()
-            res = await loop.run_in_executor(None, lambda: fn(req.match_info, req.query, body))
+            res = await loop.run_in_executor(pool, lambda: fn(req.match_info, req.query, body))
             return web.json_response(res, dumps=_dumps)
         except Exception as e:
             return web.json_response({'error': str(e)}, status=400)
@@ -846,13 +857,17 @@ def register(app):
     r.add_post('/api/shader-store/{mod}/remove', _j(lambda m, q, b: __import__('backend.shaderstore', fromlist=['x']).remove(m['mod'])))
     r.add_post('/api/shader-store/{mod}/open', _j(lambda m, q, b: _open_folder(__import__('backend.shaderstore', fromlist=['x']).ROOT / __import__('backend.shaderstore', fromlist=['x'])._safe(m['mod']))))
     # update notice + Report a problem (user 2026-12-08)
-    r.add_get('/api/update-check', _j(lambda m, q, b: __import__('backend.support', fromlist=['x']).latest(force=q.get('force') == '1')))
-    r.add_post('/api/report', _j(lambda m, q, b: __import__('backend.support', fromlist=['x']).report(b.get('note') or '', b.get('project'), b.get('hack'))))
-    r.add_post('/api/report/show', _j(lambda m, q, b: _open_folder(Path(b.get('folder') or ''))))
+    r.add_get('/api/update-check', _jp(lambda m, q, b: __import__('backend.support', fromlist=['x']).latest(force=q.get('force') == '1')))
+    r.add_post('/api/report', _jp(lambda m, q, b: __import__('backend.support', fromlist=['x']).report(b.get('note') or '', b.get('project'), b.get('hack'))))
+    r.add_post('/api/report/show', _jp(lambda m, q, b: _open_folder(Path(b.get('folder') or ''))))
     r.add_post('/api/setup/apex', _j(lambda m, q, b: SU.save_apex(b.get('apex'))))      # the Apex creatures mod (optional)
     r.add_get('/api/flukeweed-items', _j(lambda m, q, b: [{'i': i, 'name': x.get('name'), 'weight': x.get('weight'), 'kind': x.get('kind') or ''} for i, x in enumerate(
         json.load(open(__import__('backend.library', fromlist=['x']).APEX / 'enemies/flukeweed.enemy.json'))['pull']['items'])]))      # what an Apex Flukeweed can hold (apexfw/flukeitems.py)
     r.add_post('/api/setup/pick', _j(lambda m, q, b: {'path': SU.pick_folder(b.get('prompt') or 'Choose a folder')}))
     r.add_post('/api/setup/unpack', _j(lambda m, q, b: SU.start_unpack()))
     r.add_post('/api/setup/restart', _j(lambda m, q, b: SU.restart_soon()))
+    # bring the files of an older OnionWorks along (user 2026-12-10, update option A)
+    r.add_post('/api/setup/old-check', _j(lambda m, q, b: __import__('backend.oldcopy', fromlist=['x']).check(b.get('folder') or '')))
+    r.add_post('/api/setup/old-start', _j(lambda m, q, b: __import__('backend.oldcopy', fromlist=['x']).start(b.get('folder') or '')))
+    r.add_get('/api/setup/old-job', _j(lambda m, q, b: __import__('backend.oldcopy', fromlist=['x']).job()))
     r.add_get('/api/teki-row', _j(_teki_row))

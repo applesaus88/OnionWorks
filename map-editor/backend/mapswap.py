@@ -117,7 +117,7 @@ def build_step(slot, proj, stage: Path, log) -> dict:
 def _leftover(src_dir: Path, dst_dir: Path, src, dst, log):
     """files only the other map has (no counterpart in the edited map): they stay the game's - named in the log so a game test can look for them
     (2026-12-08 Area003 -> Area001: AP_Area001_P_Demo story cutscene objects, AP_Area001_P_Sound_Night, 3 Shipwreck Tale lighting files)"""
-    stems = lambda d, a, b: {str(p.relative_to(d)).split('.')[0].replace(a, b) for p in d.rglob('*') if p.is_file()} if d.exists() else set()
+    stems = lambda d, a, b: {p.relative_to(d).as_posix().split('.')[0].replace(a, b) for p in d.rglob('*') if p.is_file()} if d.exists() else set()
     only = sorted(stems(dst_dir, dst, dst) - stems(src_dir, src, dst))
     if only:
         log('  NOTE: %d file(s) only %s has stay the game\'s and may show up on the new ground (or do nothing): %s'

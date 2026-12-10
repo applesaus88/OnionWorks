@@ -276,6 +276,16 @@ def _run():
                 raise RuntimeError('reading the game data failed (exit %s): %s' % (rc, ' / '.join(tail)))
             (config.ASSETS_JSON / '.p4-done').write_text(time.strftime('%Y-%m-%d %H:%M'))
             _log('game data read: %d files' % JOB['done'])
+        # the map pictures (photos of every area / cave floor + radar maps) right away, not when the map list first asks (user 2026-12-10)
+        try:
+            from . import mappics
+            if not mappics._DONE.exists():
+                JOB.update(step='pictures', done=0, total=0)
+                _log('getting the map pictures ...')
+                n = mappics.export_all(progress=lambda d, t: JOB.update(done=d, total=t))
+                _log('map pictures: %d' % n)
+        except Exception as e:
+            _log('map pictures skipped: %s' % e)
         JOB.update(step='done', finished=True)
         sweep_empty_caches()
         _log('setup finished')
