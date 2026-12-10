@@ -18,7 +18,8 @@ This is a beta: please report problems on the [Pikmin 4 Modding Discord server](
 
 ## What you need
 
-The files of your own Pikmin 4, version 1.1.1 (the game with its 1.1.1 update). OnionWorks never comes with game files and never sends them anywhere. The setup screen in the editor shows where to point it.
+The files of your own Pikmin 4, version 1.1.1. OnionWorks never comes with game files and never sends them anywhere. The setup screen in the editor shows where to point it.
+Also have Unreal Engine 4.26 to model terrain and edit pikmin paths.
 
 ## Source code
 
